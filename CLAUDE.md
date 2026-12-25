@@ -40,13 +40,16 @@ did not verify.
 
 ## Commands
 
-- `npm run dev`: start the app. It uses the real store, so ask the user first.
+- `npm run dev:sandbox`: start the app with a test key, fake passwords and its own settings, kept in
+  `~/.passwordstore-gui-dev`. Use this for development. Don't point its Settings page at a real
+  store: the script only checks the path at startup.
+- `npm run dev`: start the app with the real key, store and settings, so ask the user first.
 - `npm test`: unit tests. One file: `npm test -- src/main/util/passwordstore.test.js`. Don't use
   `npx jest`, which skips the write protection.
 - `npm run test:e2e`: backend against real `pass` and `gpg` in a throwaway home folder. Unlike
   `npm test`, nothing stops a bad e2e test from reaching real files, so review changes first.
 - `npm run lint` / `npm run format:check`: check only. `lint:fix` and `format` change files.
-- `npm run check`: everything above except `dev`, plus the build. It must pass before work is done.
+- `npm run check`: everything above except the `dev` commands, plus the build. It must pass before work is done.
 
 ## How it fits together
 

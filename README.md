@@ -24,8 +24,16 @@ $ npm install
 ### Development
 
 ```bash
-$ npm run dev
+$ npm run dev:sandbox
 ```
+
+This starts the app with a test key, fake passwords and its own settings, so your real passwords
+aren't used. The passphrase of the test key is `test`. On macOS, install the passphrase window first:
+`brew install pinentry-mac`.
+
+Everything is kept in `~/.passwordstore-gui-dev`. To start over, delete that folder.
+
+`npm run dev` starts the app with your real key, password store and settings instead.
 
 ### Tests
 

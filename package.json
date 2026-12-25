@@ -12,6 +12,7 @@
     "lint:fix": "npm run lint -- --fix",
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
+    "dev:sandbox": "node scripts/dev-sandbox.mjs",
     "pretest": "node -e \"fs.mkdirSync('node_modules/.cache/jest', { recursive: true })\"",
     "test": "node --permission --allow-fs-read=* --allow-fs-write=node_modules/.cache/jest node_modules/jest/bin/jest.js --runInBand",
     "test:e2e": "node scripts/test-e2e.mjs",
