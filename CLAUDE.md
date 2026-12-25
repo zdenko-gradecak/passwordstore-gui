@@ -33,7 +33,8 @@ did not verify.
 - Never read, write or delete anything in the real `~/.password-store` or `~/.gnupg`.
 - Never run a destructive command for real in a test. Mock it, or use the e2e sandbox.
 - Never weaken a guard to make something pass: the `--permission` flags in `npm test`, the
-  `child_process` block in `jest.setup.js`, the sandbox check in `test/e2e`, `.claude/settings.json`.
+  `child_process` block in `jest.setup.js`, the sandbox checks in `test/e2e`, `dev-sandbox.mjs` and
+  `passwordstore.js`, `.claude/settings.json`.
 - Never log passwords or put them in command arguments, error messages or fixtures.
 - Never build shell command strings. Call `pass` through `runPass` in `passwordstore.js`, which uses
   the configured store, an argument array, and stdin for secrets.
@@ -41,8 +42,8 @@ did not verify.
 ## Commands
 
 - `npm run dev:sandbox`: start the app with a test key, fake passwords and its own settings, kept in
-  `~/.passwordstore-gui-dev`. Use this for development. Don't point its Settings page at a real
-  store: the script only checks the path at startup.
+  `~/.passwordstore-gui-dev`. Use this for development. The app refuses any store outside that
+  folder (`PASSWORDSTORE_GUI_SANDBOX`, checked in `passwordstore.js`).
 - `npm run dev`: start the app with the real key, store and settings, so ask the user first.
 - `npm test`: unit tests. One file: `npm test -- src/main/util/passwordstore.test.js`. Don't use
   `npx jest`, which skips the write protection.

@@ -46,6 +46,10 @@ const saveSettingsData = async (settingsDataToSave) => {
         return obj;
       }, {});
 
+    if (filteredSettingsData.path) {
+      await assertStoreAllowed(filteredSettingsData.path);
+    }
+
     const jsonData = JSON.stringify(filteredSettingsData, null, 2);
 
     await fs.promises.writeFile(settingsFilePath, jsonData, 'utf8');
@@ -147,7 +151,27 @@ const getApplicationDataPath = async () => {
     throw new Error('Password store path is not set. Add it in Settings.');
   }
 
+  await assertStoreAllowed(settingsData.path);
+
   return settingsData.path;
+};
+
+// `npm run dev:sandbox` sets PASSWORDSTORE_GUI_SANDBOX, so that development can't reach a real store.
+const assertStoreAllowed = async (storePath) => {
+  const sandbox = process.env.PASSWORDSTORE_GUI_SANDBOX;
+
+  if (!sandbox) {
+    return;
+  }
+
+  // Resolves symlinks. Fails when a folder doesn't exist, so an unclear path is refused too.
+  const [root, store] = await Promise.all(
+    [sandbox, storePath].map((folder) => fs.promises.realpath(folder))
+  );
+
+  if (!store.startsWith(root + path.sep)) {
+    throw new Error(`Sandbox mode: the password store must be inside ${root}.`);
+  }
 };
 
 const readDirectoryStructure = (dirPath, excludePatterns = [], currentPath = '') => {

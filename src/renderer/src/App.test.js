@@ -245,3 +245,18 @@ test('cancel reloads last saved content and returns to viewing mode', async () =
   // Ensure the content is reloaded to its original value
   expect(passwordContentElementAfterClick).toHaveValue(mockPasswordStoreEntry);
 });
+
+test('error on the settings page links back to the settings form', async () => {
+  window.api.getSettingsData = jest
+    .fn()
+    .mockRejectedValueOnce(new Error('Settings failed'))
+    .mockResolvedValue({ path: '/some/store' });
+  window.history.replaceState(null, '', '#/settings');
+
+  render(<App />);
+
+  expect(await screen.findByText('Settings failed')).toBeVisible();
+  fireEvent.click(screen.getByText('Settings'));
+
+  expect(await screen.findByTestId('settings-data-path')).toHaveValue('/some/store');
+});
