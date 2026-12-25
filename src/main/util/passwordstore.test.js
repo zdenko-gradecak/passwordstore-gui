@@ -1,6 +1,6 @@
 const { vol } = require('memfs');
 import fs from 'fs';
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const path = require('path');
 
 const mockedSettingsFileFolder = '/mocked/userData/path';
@@ -263,112 +263,94 @@ describe('getPasswordStoreEntries', () => {
 });
 
 jest.mock('child_process', () => ({
-  exec: jest.fn(),
+  execFile: jest.fn(),
 }));
 
-describe('getPasswordStoreEntry', () => {
+describe('pass commands', () => {
+  const storePath = '/home/fake-user/.password-store';
+  // Special characters must reach pass unchanged, because no shell is involved.
+  const entryPath = 'Rocketbook("getrocketbook.co.uk") $HOME';
+  let stdin;
+
+  const mockPass = ({ error = null, stdout = '', stderr = '' } = {}) => {
+    stdin = { on: jest.fn(), end: jest.fn() };
+    execFile.mockImplementation((command, args, options, callback) => {
+      process.nextTick(callback, error, stdout, stderr);
+      return { stdin };
+    });
+  };
+
+  const expectPassCalledWith = (args) => {
+    expect(execFile).toHaveBeenCalledTimes(1);
+    expect(execFile).toHaveBeenCalledWith(
+      'pass',
+      args,
+      { env: expect.objectContaining({ PASSWORD_STORE_DIR: storePath }) },
+      expect.any(Function)
+    );
+  };
+
+  beforeEach(() => {
+    vol.fromJSON({ [getMockSettingsFilePath()]: getMockedSettingsFileContent() });
+  });
+
   afterEach(() => {
+    vol.reset();
     jest.clearAllMocks();
   });
 
-  test('should execute pass command and return stdout', async () => {
-    const mockStdout = 'mocked output';
-    exec.mockImplementation((command, callback) => {
-      callback(null, mockStdout, null);
-    });
+  test('getPasswordStoreEntry shows the entry from the configured store', async () => {
+    mockPass({ stdout: 'mocked output' });
 
-    const entryPath = 'Rocketbook("getrocketbook.co.uk")';
-    const result = await getPasswordStoreEntry(entryPath);
-
-    expect(exec).toHaveBeenCalledWith(
-      expect.stringContaining('\'Rocketbook("getrocketbook.co.uk")\''),
-      expect.any(Function)
-    );
-    expect(result).toBe(mockStdout);
+    expect(await getPasswordStoreEntry(entryPath)).toBe('mocked output');
+    expectPassCalledWith(['show', '--', entryPath]);
   });
 
-  test('should reject with stderr on error', async () => {
-    const mockStderr = 'error message';
-    exec.mockImplementation((command, callback) => {
-      callback(new Error('error'), null, mockStderr);
-    });
+  test('deletePasswordStoreEntry removes the entry from the configured store', async () => {
+    mockPass({ stdout: 'mocked output' });
 
-    const entryPath = 'Rocketbook(getrocketbook.co.uk)';
-
-    await expect(getPasswordStoreEntry(entryPath)).rejects.toEqual(mockStderr);
-    expect(exec).toHaveBeenCalledWith(
-      expect.stringContaining("'Rocketbook(getrocketbook.co.uk)'"),
-      expect.any(Function)
-    );
-  });
-});
-
-describe('savePasswordStoreEntry', () => {
-  afterEach(() => {
-    jest.clearAllMocks();
+    expect(await deletePasswordStoreEntry(entryPath)).toBe('mocked output');
+    expectPassCalledWith(['rm', '-f', '--', entryPath]);
   });
 
-  test('should execute pass command, escape special chars and return stdout', async () => {
-    // Arrange
-    const mockStdout = 'mocked output';
-    exec.mockImplementation((command, callback) => {
-      callback(null, mockStdout, null);
-    });
+  test('savePasswordStoreEntry sends the content through stdin, not in the arguments', async () => {
+    mockPass({ stdout: 'mocked output' });
+    const content =
+      'rocket-password\nSpecial chars: \\n \\\\ \' " & | ; $ ( ) < > * ? [ ] { } ~ !\n';
 
-    const entryPath = 'Rocketbook(getrocketbook.co.uk)';
-    /* eslint-disable */
-    const content = `rocket-password
-rocket@rocket.com
-Some other content
-Special chars: \ ' " & | ; $ ( ) < > * ? [ ] { } ~ !
-1234567890`;
-    /* eslint-enable */
-
-    // Act
-    const result = await savePasswordStoreEntry(entryPath, content);
-
-    // Assert
-    const escapedPath = 'Rocketbook(getrocketbook.co.uk)';
-    /* eslint-disable */
-    const escapedContent = `'rocket-password
-rocket@rocket.com
-Some other content
-Special chars:  '\\'' \" & | ; $ ( ) < > * ? [ ] { } ~ !
-1234567890'`;
-    /* eslint-enable */
-
-    expect(exec).toHaveBeenCalledWith(
-      expect.stringContaining(`echo ${escapedContent} | pass insert -m '${escapedPath}'`),
-      expect.any(Function)
-    );
-    expect(result).toBe(mockStdout);
-  });
-});
-
-describe('deletePasswordStoreEntry', () => {
-  afterEach(() => {
-    jest.clearAllMocks();
+    expect(await savePasswordStoreEntry(entryPath, content)).toBe('mocked output');
+    expectPassCalledWith(['insert', '-m', '-f', '--', entryPath]);
+    expect(stdin.end).toHaveBeenCalledWith(content);
   });
 
-  test('should execute pass command for deletion with escaped special chars and return stdout', async () => {
-    // Arrange
-    const mockStdout = 'mocked output';
-    exec.mockImplementation((command, callback) => {
-      callback(null, mockStdout, null);
-    });
+  test('savePasswordStoreEntry adds the final newline when it is missing', async () => {
+    mockPass();
 
-    const entryPath = 'Rocketbook(getrocketbook.co.uk)';
+    await savePasswordStoreEntry(entryPath, 'secret');
 
-    // Act
-    const result = await deletePasswordStoreEntry(entryPath);
+    expect(stdin.end).toHaveBeenCalledWith('secret\n');
+  });
 
-    // Assert
-    const escapedPath = 'Rocketbook(getrocketbook.co.uk)';
+  test('rejects with stderr when pass fails', async () => {
+    mockPass({ error: new Error('error'), stderr: 'error message' });
 
-    expect(exec).toHaveBeenCalledWith(
-      expect.stringContaining(`pass rm '${escapedPath}'`),
-      expect.any(Function)
-    );
-    expect(result).toBe(mockStdout);
+    await expect(getPasswordStoreEntry(entryPath)).rejects.toBe('error message');
+  });
+
+  test('rejects with the error message when pass cannot be started', async () => {
+    mockPass({ error: new Error('spawn pass ENOENT') });
+
+    await expect(getPasswordStoreEntry(entryPath)).rejects.toBe('spawn pass ENOENT');
+  });
+
+  test.each([
+    ['settings file is missing', {}],
+    ['path is empty', { [getMockSettingsFilePath()]: JSON.stringify({ path: '' }) }],
+  ])('does not run pass when the %s', async (_, files) => {
+    vol.reset();
+    vol.fromJSON(files);
+
+    await expect(deletePasswordStoreEntry(entryPath)).rejects.toThrow('path is not set');
+    expect(execFile).not.toHaveBeenCalled();
   });
 });

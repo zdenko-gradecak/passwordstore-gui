@@ -35,8 +35,8 @@ did not verify.
 - Never weaken a guard to make something pass: the `--permission` flags in `npm test`, the
   `child_process` block in `jest.setup.js`, the sandbox check in `test/e2e`, `.claude/settings.json`.
 - Never log passwords or put them in command arguments, error messages or fixtures.
-- Don't add shell command strings. Use `execFile`/`spawn` with an argument array, and send secrets
-  through stdin. (`passwordstore.js` still uses `exec`; that is a known bug, not a pattern to copy.)
+- Never build shell command strings. Call `pass` through `runPass` in `passwordstore.js`, which uses
+  the configured store, an argument array, and stdin for secrets.
 
 ## Commands
 
@@ -61,7 +61,6 @@ UI route (`src/renderer/src/routes`) â†’ `window.api` (`src/preload/index.js`) â
 ## Conventions and gotchas
 
 - Plain JavaScript, Prettier formatting. Unit tests sit next to the code as `*.test.js`.
-- A bug fix comes with a test. Known bugs are marked `test.failing` in `test/e2e`; change them to
-  `test` in the same change as the fix.
+- A bug fix comes with a test. Use `test.failing` for a known bug you are not fixing yet.
 - `fix-path` is ESM-only and starts a login shell, so tests mock it.
 - The `build` block in `package.json` overrides `electron-builder.yml`, which is currently ignored.

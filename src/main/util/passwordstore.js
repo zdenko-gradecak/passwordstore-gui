@@ -2,8 +2,7 @@ import { getPath } from './electronApp';
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { exec } = require('child_process');
-const shellEscape = require('shell-escape');
+const { execFile } = require('child_process');
 
 (async () => {
   if (os.platform() === 'darwin') {
@@ -100,49 +99,38 @@ const getPasswordStoreEntries = async (query) => {
   return filterDirectoryStructure(directoryStructure, query);
 };
 
-const getPasswordStoreEntry = async (entryPath) => {
-  const escapedPath = shellEscape([entryPath]);
-  const passCommand = `pass ${escapedPath}`;
+// Runs `pass` on the configured store. There is no shell in between, so arguments need no escaping.
+// Secrets go in through `input` (stdin), because other processes can read command arguments.
+const runPass = async (args, input = '') => {
+  const storePath = await getApplicationDataPath();
+  const options = { env: { ...process.env, PASSWORD_STORE_DIR: storePath } };
 
   return new Promise((resolve, reject) => {
-    exec(passCommand, (error, stdout, stderr) => {
+    const child = execFile('pass', args, options, (error, stdout, stderr) => {
       if (error) {
-        return reject(stderr);
+        return reject(stderr || error.message);
       }
       resolve(stdout);
     });
+
+    // If pass exits before reading its input, the callback above reports why.
+    child.stdin.on('error', () => {});
+    child.stdin.end(input);
   });
+};
+
+const getPasswordStoreEntry = async (entryPath) => {
+  return runPass(['show', '--', entryPath]);
 };
 
 const savePasswordStoreEntry = async (entryPath, content) => {
-  const escapedPath = shellEscape([entryPath]);
-  const escapedContent = shellEscape([content]);
-  const passCommand = `echo ${escapedContent} | pass insert -m ${escapedPath}`;
+  const contentWithNewline = content.endsWith('\n') ? content : `${content}\n`;
 
-  return new Promise((resolve, reject) => {
-    exec(passCommand, (error, stdout, stderr) => {
-      if (error) {
-        console.log(stderr);
-        return reject(stderr);
-      }
-      resolve(stdout);
-    });
-  });
+  return runPass(['insert', '-m', '-f', '--', entryPath], contentWithNewline);
 };
 
 const deletePasswordStoreEntry = async (entryPath) => {
-  const escapedPath = shellEscape([entryPath]);
-  const passCommand = `pass rm ${escapedPath}`;
-
-  return new Promise((resolve, reject) => {
-    exec(passCommand, (error, stdout, stderr) => {
-      if (error) {
-        console.log(stderr);
-        return reject(stderr);
-      }
-      resolve(stdout);
-    });
-  });
+  return runPass(['rm', '-f', '--', entryPath]);
 };
 
 const getSettingsFilePath = () => {
@@ -154,13 +142,12 @@ const getSettingsFilePath = () => {
 const getApplicationDataPath = async () => {
   const settingsData = await getSettingsData();
 
-  //throw error here (we don't want the save method to save on empty path
-
-  if (Object.hasOwn(settingsData, 'path')) {
-    return settingsData.path;
+  // Without a path, pass would silently use its own default store.
+  if (!settingsData.path) {
+    throw new Error('Password store path is not set. Add it in Settings.');
   }
 
-  return '';
+  return settingsData.path;
 };
 
 const readDirectoryStructure = (dirPath, excludePatterns = [], currentPath = '') => {
