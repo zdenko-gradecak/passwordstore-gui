@@ -156,7 +156,7 @@ const getApplicationDataPath = async () => {
 
   //throw error here (we don't want the save method to save on empty path
 
-  if (settingsData.hasOwnProperty('path')) {
+  if (Object.hasOwn(settingsData, 'path')) {
     return settingsData.path;
   }
 

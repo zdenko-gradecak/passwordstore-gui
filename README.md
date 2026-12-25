@@ -6,6 +6,13 @@ An Electron application with React
 
 - [VSCode](https://code.visualstudio.com/) + [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) + [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
 
+## Requirements
+
+- Node.js, version in `.nvmrc`
+- [pass](https://www.passwordstore.org/) and GnuPG
+  - macOS: `brew install pass gnupg`
+  - Debian/Ubuntu: `sudo apt install pass gnupg`
+
 ## Project Setup
 
 ### Install
@@ -26,6 +33,9 @@ $ npm run dev
 $ npm run test
 ```
 
+`npm test` can't start processes or write outside its cache folder. To test against the real `pass`
+in a throwaway store, run `npm run test:e2e`. To run every check, run `npm run check`.
+
 ### Build
 
 #### Linux
@@ -41,7 +51,7 @@ The built file will be saved in `dist` folder
 If building on mac OS, the command is:
 
 ```bash
-$ npm run build:msc
+$ npm run build:mac
 ```
 
 However, if you're working on Linux machine, push the commit to the repo where pipeline will build the app and save it

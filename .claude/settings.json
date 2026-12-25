@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm test -- *)",
+      "Bash(npm run lint)",
+      "Bash(npm run format:check)",
+      "Bash(npm run build)"
+    ],
+    "ask": [
+      "Bash(npm run test:e2e)",
+      "Bash(npm run test:e2e *)",
+      "Bash(npm run check)",
+      "Bash(rm *)",
+      "Bash(find * -delete *)",
+      "Bash(pass *)",
+      "Bash(gpg *)"
+    ],
+    "deny": [
+      "Bash(rsync *)",
+      "Read(~/.password-store/**)",
+      "Edit(~/.password-store/**)",
+      "Read(~/.gnupg/**)",
+      "Edit(~/.gnupg/**)"
+    ]
+  }
+}

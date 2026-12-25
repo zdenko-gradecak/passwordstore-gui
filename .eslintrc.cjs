@@ -8,12 +8,13 @@ module.exports = {
     'plugin:jest/recommended',
   ],
   rules: {
-    quotes: ['error', 'single'],
+    quotes: ['error', 'single', { avoidEscape: true }],
     'react/react-in-jsx-scope': 'off',
     'react/prop-types': 'off',
   },
   env: {
     jest: true,
   },
+  settings: { react: { version: 'detect' } },
   plugins: ['jest'],
 };
