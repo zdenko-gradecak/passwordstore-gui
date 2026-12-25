@@ -354,3 +354,58 @@ describe('pass commands', () => {
     expect(execFile).not.toHaveBeenCalled();
   });
 });
+
+describe('sandbox mode', () => {
+  const sandbox = '/home/fake-user/.passwordstore-gui-dev';
+  const settingsWith = (storePath) => ({
+    [getMockSettingsFilePath()]: JSON.stringify({ path: storePath }),
+  });
+
+  beforeEach(() => {
+    process.env.PASSWORDSTORE_GUI_SANDBOX = sandbox;
+    vol.fromJSON({
+      ...settingsWith(''),
+      [`${sandbox}/store/fake.gpg`]: '',
+      [`${sandbox}-other/real.gpg`]: '',
+      '/home/fake-user/.password-store/real.gpg': '',
+    });
+    fs.symlinkSync('/home/fake-user/.password-store', `${sandbox}/link`);
+  });
+
+  afterEach(() => {
+    delete process.env.PASSWORDSTORE_GUI_SANDBOX;
+    vol.reset();
+    jest.clearAllMocks();
+  });
+
+  test('allows a store inside the sandbox', async () => {
+    await saveSettingsData({ path: `${sandbox}/store` });
+
+    expect(await getPasswordStoreEntries()).toEqual([{ name: 'fake', path: 'fake', children: [] }]);
+  });
+
+  test.each([
+    ['the real store', '/home/fake-user/.password-store', 'Sandbox mode'],
+    ['a folder with a similar name', `${sandbox}-other`, 'Sandbox mode'],
+    ['a path that climbs out', `${sandbox}/store/../../.password-store`, 'Sandbox mode'],
+    ['a symlink to the real store', `${sandbox}/link`, 'Sandbox mode'],
+    ['a missing folder', '/home/fake-user/missing', 'ENOENT'],
+  ])('refuses %s', async (_, storePath, message) => {
+    vol.fromJSON(settingsWith(storePath));
+
+    await expect(getPasswordStoreEntries()).rejects.toThrow(message);
+    await expect(getPasswordStoreEntry('real')).rejects.toThrow(message);
+    await expect(savePasswordStoreEntry('real', 'x')).rejects.toThrow(message);
+    await expect(deletePasswordStoreEntry('real')).rejects.toThrow(message);
+    expect(execFile).not.toHaveBeenCalled();
+  });
+
+  test('does not save a store outside the sandbox in the settings', async () => {
+    await saveSettingsData({ path: `${sandbox}/store` });
+
+    await expect(saveSettingsData({ path: '/home/fake-user/.password-store' })).rejects.toThrow(
+      'Sandbox mode'
+    );
+    expect(await getSettingsData()).toEqual({ path: `${sandbox}/store` });
+  });
+});

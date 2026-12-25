@@ -24,7 +24,13 @@ const FAKE_ENTRIES = {
   wifi: 'fake-wifi-password\n',
 };
 
-const env = { ...process.env, GNUPGHOME: gnupgHome, PASSWORD_STORE_DIR: store };
+const env = {
+  ...process.env,
+  GNUPGHOME: gnupgHome,
+  PASSWORD_STORE_DIR: store,
+  // Makes the app refuse any store outside this folder, also when it is changed in Settings.
+  PASSWORDSTORE_GUI_SANDBOX: sandbox,
+};
 for (const name of Object.keys(env)) {
   if (name.startsWith('PASSWORD_STORE_') && name !== 'PASSWORD_STORE_DIR') {
     delete env[name];

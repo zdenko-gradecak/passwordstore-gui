@@ -109,3 +109,17 @@ describe('store in a custom location', () => {
     expect(exists(customStore, 'shared')).toBe(false);
   });
 });
+
+test('sandbox mode does not delete from a store outside the sandbox', async () => {
+  seed(defaultStore, 'outside', 'secret\n');
+  await saveSettingsData({ path: defaultStore });
+  process.env.PASSWORDSTORE_GUI_SANDBOX = customStore;
+
+  try {
+    await expect(deletePasswordStoreEntry('outside')).rejects.toThrow('Sandbox mode');
+  } finally {
+    delete process.env.PASSWORDSTORE_GUI_SANDBOX;
+  }
+
+  expect(exists(defaultStore, 'outside')).toBe(true);
+});
