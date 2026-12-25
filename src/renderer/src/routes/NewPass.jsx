@@ -1,12 +1,5 @@
 import { useRef, useState } from 'react';
-import {
-  Form,
-  NavLink,
-  redirect,
-  useLoaderData,
-  useNavigate,
-  useNavigation,
-} from 'react-router-dom';
+import { Form, NavLink, redirect, useLoaderData, useNavigation } from 'react-router-dom';
 import { FaSave, FaSpinner } from 'react-icons/fa';
 import useAutocomplete from '../hooks/useAutocomplete';
 
@@ -27,7 +20,6 @@ export const action = async ({ request }) => {
 
 const NewPass = () => {
   const navigation = useNavigation();
-  const navigate = useNavigate();
   const pathInputRef = useRef(null);
   const suggestionListRef = useRef(null);
   const { passwordEntries } = useLoaderData();

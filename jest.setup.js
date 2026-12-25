@@ -5,6 +5,19 @@ import { enableFetchMocks } from 'jest-fetch-mock';
 // mock fetch request (for router)
 enableFetchMocks();
 
+// Unit tests must never start a real process. A test that needs child_process has to mock it itself.
+jest.mock('child_process', () => {
+  const block = (name) => () => {
+    throw new Error(`child_process.${name} is blocked in unit tests. Mock it instead.`);
+  };
+  const names = ['exec', 'execFile', 'execFileSync', 'execSync', 'fork', 'spawn', 'spawnSync'];
+
+  return Object.fromEntries(names.map((name) => [name, block(name)]));
+});
+
+// ESM-only, and it starts a login shell on macOS to read $PATH.
+jest.mock('fix-path', () => ({ __esModule: true, default: jest.fn() }));
+
 // Mock the IPC Renderer
 jest.mock('electron', () => ({
   ipcRenderer: {

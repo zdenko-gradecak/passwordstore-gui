@@ -1,4 +1,3 @@
-import { React } from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import App from './App';
 import { ipcRenderer } from 'electron';
@@ -113,7 +112,7 @@ Some other content
 });
 
 test('edits and saves content of password item', async () => {
-  ipcRenderer.invoke.mockImplementation((channel, ...args) => {
+  ipcRenderer.invoke.mockImplementation((channel) => {
     if (channel === 'get-password-store-entries') {
       return Promise.resolve(mockPasswordStoreEntries);
     } else if (channel === 'get-password-store-entry') {
@@ -187,7 +186,7 @@ test('edits and saves content of password item', async () => {
 });
 
 test('cancel reloads last saved content and returns to viewing mode', async () => {
-  ipcRenderer.invoke.mockImplementation((channel, ...args) => {
+  ipcRenderer.invoke.mockImplementation((channel) => {
     if (channel === 'get-password-store-entries') {
       return Promise.resolve(mockPasswordStoreEntries);
     } else if (channel === 'get-password-store-entry') {
