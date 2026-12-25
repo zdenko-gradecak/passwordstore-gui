@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom';
 import { ipcRenderer } from 'electron';
 import { enableFetchMocks } from 'jest-fetch-mock';
+import { TextDecoder, TextEncoder } from 'util';
+
+// React Router needs these, but jsdom doesn't provide them.
+Object.assign(global, { TextDecoder, TextEncoder });
 
 // mock fetch request (for router)
 enableFetchMocks();
