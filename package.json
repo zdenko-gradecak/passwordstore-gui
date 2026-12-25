@@ -4,7 +4,7 @@
   "description": "GUI for passwordstore.org built with React and Electron",
   "main": "./out/main/index.js",
   "author": "https://github.com/zdenko-gradecak",
-  "homepage": "https://electron-vite.org",
+  "homepage": "https://github.com/zdenko-gradecak/passwordstore-gui",
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -61,11 +61,5 @@
     "react-test-renderer": "^18.3.1",
     "tailwindcss": "^3.4.6",
     "vite": "^7.3.8"
-  },
-  "build": {
-    "appId": "com.example.passwordstore-gui",
-    "linux": {
-      "target": "AppImage"
-    }
   }
 }

@@ -67,4 +67,5 @@ UI route (`src/renderer/src/routes`) â†’ `window.api` (`src/preload/index.js`) â
 - Plain JavaScript, Prettier formatting. Unit tests sit next to the code as `*.test.js`.
 - A bug fix comes with a test. Use `test.failing` for a known bug you are not fixing yet.
 - `fix-path` is ESM-only and starts a login shell, so tests mock it.
-- The `build` block in `package.json` overrides `electron-builder.yml`, which is currently ignored.
+- Packaging is configured in `electron-builder.yml`. Don't add a `build` block to `package.json`: it
+  would silently replace that whole file.
