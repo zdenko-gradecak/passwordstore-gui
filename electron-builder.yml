@@ -1,42 +1,54 @@
-appId: com.electron.app
+appId: io.github.zdenko-gradecak.passwordstore-gui
 productName: passwordstore-gui
+artifactName: ${name}-${version}-${arch}.${ext}
 directories:
   buildResources: build
+# Only what the app needs at runtime. Production dependencies are added automatically.
 files:
-  - '!**/.vscode/*'
-  - '!src/*'
-  - '!electron.vite.config.{js,ts,mjs,cjs}'
-  - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
-  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - out/**
+  - resources/**
+  - package.json
 asarUnpack:
   - resources/**
-win:
-  executableName: passwordstore-gui
-nsis:
-  artifactName: ${name}-${version}-setup.${ext}
-  shortcutName: ${productName}
-  uninstallDisplayName: ${productName}
-  createDesktopShortcut: always
 mac:
-  entitlementsInherit: build/entitlements.mac.plist
-  extendInfo:
-    - NSCameraUsageDescription: Application requests access to the device's camera.
-    - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
-    - NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
-    - NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+  category: public.app-category.utilities
+  target: dmg
+  # Ad-hoc signature: without one, macOS reports a downloaded app as damaged. A real signature needs
+  # an Apple developer certificate, and then also hardenedRuntime and notarize.
+  identity: '-'
+  hardenedRuntime: false
   notarize: false
-dmg:
-  artifactName: ${name}-${version}.${ext}
+  extendInfo:
+    NSDocumentsFolderUsageDescription: Needed if your password store is in the Documents folder.
+    NSDownloadsFolderUsageDescription: Needed if your password store is in the Downloads folder.
 linux:
+  # No snap: its sandbox can't run pass and gpg or read ~/.password-store.
   target:
     - AppImage
-    - snap
     - deb
-  maintainer: electronjs.org
+  maintainer: zdenko-gradecak <zdenko-gradecak@users.noreply.github.com>
   category: Utility
-appImage:
-  artifactName: ${name}-${version}.${ext}
+deb:
+  # Replaces electron-builder's default list, so it repeats it. Added: libasound2 and libgbm1, which
+  # Electron needs to start.
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    # The name on Ubuntu 24.04 and later, then the older one.
+    - libasound2t64 | libasound2
+    - libgbm1
+  recommends:
+    - pass
+    - gnupg
+win:
+  target: nsis
 npmRebuild: false
-#publish:
-#  provider: generic
-#  url: https://example.com/auto-updates
+# The release workflow uploads the files.
+publish: null

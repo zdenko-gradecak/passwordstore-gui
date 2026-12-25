@@ -46,27 +46,22 @@ in a throwaway store, run `npm run test:e2e`. To run every check, run `npm run c
 
 ### Build
 
-#### Linux
-
-```bash
-$ npm run build:linux
-```
-
-The built file will be saved in `dist` folder
-
-#### macOS
-
-If building on mac OS, the command is:
-
 ```bash
 $ npm run build:mac
-```
-
-However, if you're working on Linux machine, push the commit to the repo where pipeline will build the app and save it
-to artifacts from where it can be downloaded.
-
-#### Windows
-
-```bash
+$ npm run build:linux
 $ npm run build:win
 ```
+
+The files are saved in the `dist` folder. Windows is not tested or released.
+
+### Release
+
+1. Run `npm version patch` (or `minor` or `major`) on `master`. It updates the version and creates a tag.
+2. Run `git push --follow-tags`.
+3. GitHub Actions runs all checks, builds the Linux and macOS files and creates a **draft** release.
+4. Check the files, then publish the draft on GitHub.
+
+To only build the files, start the "Release" workflow by hand on GitHub and download them from the run.
+
+The macOS app is not signed with an Apple developer certificate, so macOS blocks it the first time.
+To allow it, open System Settings → Privacy & Security and choose "Open Anyway".
