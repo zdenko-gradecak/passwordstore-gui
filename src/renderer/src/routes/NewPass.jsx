@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Form, NavLink, redirect, useLoaderData, useNavigation } from 'react-router-dom';
 import { FaSave, FaSpinner } from 'react-icons/fa';
 import useAutocomplete from '../hooks/useAutocomplete';
+import { entryUrl } from '../util/entryUrl';
 
 export const loader = async () => {
   const passwordEntries = await window.api.getPasswordStoreEntries();
@@ -15,7 +16,7 @@ export const action = async ({ request }) => {
 
   await window.api.savePasswordStoreEntry(updates.path, updates.content);
 
-  return redirect(`/pass/${encodeURIComponent(updates.path)}`);
+  return redirect(entryUrl(updates.path));
 };
 
 const NewPass = () => {

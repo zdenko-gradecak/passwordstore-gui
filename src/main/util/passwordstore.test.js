@@ -64,6 +64,21 @@ describe('saveSettingsData', () => {
     expect(savedData).toBe(expectedData);
   });
 
+  test.each([
+    ['~', '/home/fake-user'],
+    ['~/.password-store', '/home/fake-user/.password-store'],
+    ['~other/store', '~other/store'],
+    ['/data/~/store', '/data/~/store'],
+  ])('should save the path %s as %s', async (entered, saved) => {
+    vol.fromJSON({ [getMockSettingsFilePath()]: getMockedSettingsFileContent() });
+    const homedir = jest.spyOn(require('os'), 'homedir').mockReturnValue('/home/fake-user');
+
+    await saveSettingsData({ path: entered });
+    homedir.mockRestore();
+
+    expect(await getSettingsData()).toEqual({ path: saved });
+  });
+
   test('should throw an error for invalid input', async () => {
     await expect(saveSettingsData(null)).rejects.toThrow(
       'Invalid input: settingsDataToSave must be a valid JSON object'

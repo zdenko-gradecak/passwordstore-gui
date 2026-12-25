@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FiChevronRight, FiChevronDown, FiLock } from 'react-icons/fi';
 import { NavLink, useLocation } from 'react-router-dom';
+import { entryUrl } from '../util/entryUrl';
 
 const PasswordTree = ({ passwordStoreEntries, expandAllNodes }) => {
   const [expandedNodes, setExpandedNodes] = useState([]);
@@ -34,7 +35,7 @@ const PasswordTree = ({ passwordStoreEntries, expandAllNodes }) => {
                 </button>
               ) : (
                 <NavLink
-                  to={`pass/${encodeURIComponent(password.path)}${location.search}`}
+                  to={`${entryUrl(password.path)}${location.search}`}
                   className={({ isActive }) =>
                     `flex items-center w-full p-2 rounded-md text-left ${isActive ? 'bg-blue-500 text-white' : 'hover:bg-blue-200'}`
                   }

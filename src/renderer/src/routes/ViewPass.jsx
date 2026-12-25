@@ -1,8 +1,9 @@
 import { Form, NavLink, useLoaderData, useNavigation } from 'react-router-dom';
 import { FaEdit, FaSpinner, FaTrash } from 'react-icons/fa';
+import { entryPathFromParams, entryUrl } from '../util/entryUrl';
 
 export const loader = async ({ params }) => {
-  const passwordEntryPath = decodeURIComponent(params.passName);
+  const passwordEntryPath = entryPathFromParams(params);
   const passwordEntryContent = await window.api.getPasswordStoreEntry(passwordEntryPath);
 
   return { path: passwordEntryPath, content: passwordEntryContent };
@@ -42,7 +43,7 @@ const ViewPass = () => {
       <div className="flex space-x-4 mt-4">
         <div className="flex-1"></div>
         <NavLink
-          to={`/pass/${encodeURIComponent(path)}/delete`}
+          to={`${entryUrl(path)}/delete`}
           className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 flex items-center"
           disabled={isSubmitting}
           data-testid="delete-password-entry-button"

@@ -1,9 +1,10 @@
 import { Form, redirect, useLoaderData, useNavigate, useNavigation } from 'react-router-dom';
 import { FaSave, FaSpinner } from 'react-icons/fa';
+import { entryPathFromParams, entryUrl } from '../util/entryUrl';
 import { useEffect, useRef } from 'react';
 
 export const loader = async ({ params }) => {
-  const passwordEntryPath = decodeURIComponent(params.passName);
+  const passwordEntryPath = entryPathFromParams(params);
   const passwordEntryContent = await window.api.getPasswordStoreEntry(passwordEntryPath);
 
   return { path: passwordEntryPath, content: passwordEntryContent };
@@ -12,11 +13,11 @@ export const loader = async ({ params }) => {
 export const action = async ({ request, params }) => {
   const formData = await request.formData();
   const updates = Object.fromEntries(formData);
-  const passwordEntryPath = decodeURIComponent(params.passName);
+  const passwordEntryPath = entryPathFromParams(params);
 
   await window.api.savePasswordStoreEntry(passwordEntryPath, updates.content);
 
-  return redirect(`/pass/${encodeURIComponent(params.passName)}`);
+  return redirect(entryUrl(passwordEntryPath));
 };
 
 const EditPass = () => {
@@ -73,7 +74,7 @@ const EditPass = () => {
             className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50"
             type="button"
             onClick={() => {
-              navigate(`/pass/${encodeURIComponent(path)}`);
+              navigate(entryUrl(path));
             }}
             data-testid="cancel-password-entry-button"
           >

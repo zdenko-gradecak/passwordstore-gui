@@ -60,7 +60,7 @@ UI route (`src/renderer/src/routes`) â†’ `window.api` (`src/preload/index.js`) â
 - A new backend call changes all four, plus the `window.api` mock in `jest.setup.js`.
 - Routes load and save data through React Router `loader` and `action` functions.
 - The list is read directly from the store folder. View, save and delete go through `pass`.
-- Entry paths are URL-encoded in routes.
+- Build and read entry URLs only with the helpers in `src/renderer/src/util/entryUrl.js`.
 
 ## Conventions and gotchas
 
