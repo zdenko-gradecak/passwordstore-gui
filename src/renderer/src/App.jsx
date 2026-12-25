@@ -24,7 +24,7 @@ const App = () => {
           children: [
             { index: true, element: <Index /> },
             {
-              path: 'pass/new',
+              path: 'new',
               element: <NewPass />,
               loader: newPassLoader,
               action: newPassAction,

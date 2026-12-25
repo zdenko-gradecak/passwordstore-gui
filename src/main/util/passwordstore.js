@@ -47,6 +47,7 @@ const saveSettingsData = async (settingsDataToSave) => {
       }, {});
 
     if (filteredSettingsData.path) {
+      filteredSettingsData.path = expandHome(filteredSettingsData.path);
       await assertStoreAllowed(filteredSettingsData.path);
     }
 
@@ -142,6 +143,9 @@ const getSettingsFilePath = () => {
 
   return path.join(userDataPath, 'settings.json');
 };
+
+// Turns `~` and `~/folder` into a full path. Normally a shell does that, but there is none here.
+const expandHome = (folder) => folder.replace(/^~(?=$|\/)/, () => os.homedir());
 
 const getApplicationDataPath = async () => {
   const settingsData = await getSettingsData();

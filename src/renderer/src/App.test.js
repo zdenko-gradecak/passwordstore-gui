@@ -34,6 +34,24 @@ username@amazon.de
 Some other content
 `;
 
+const mockSubmittedFormData = () => {
+  // Mock request formData to proxy the submitted data
+  Request.prototype.formData = jest.fn().mockImplementation(function () {
+    const formData = new FormData();
+    const requestBody = this.body;
+
+    if (Buffer.isBuffer(requestBody)) {
+      const decodedBody = requestBody.toString('utf-8');
+      const params = new URLSearchParams(decodedBody);
+      params.forEach((value, key) => {
+        formData.append(key, value);
+      });
+    }
+
+    return Promise.resolve(formData);
+  });
+};
+
 beforeEach(() => {
   jest.resetAllMocks(); // Reset mocks before each test
   ipcRenderer.invoke = jest.fn();
@@ -123,21 +141,7 @@ test('edits and saves content of password item', async () => {
     return Promise.reject(new Error(`Unknown channel: ${channel}`));
   });
 
-  // Mock request formData to proxy the submitted data
-  Request.prototype.formData = jest.fn().mockImplementation(function () {
-    const formData = new FormData();
-    const requestBody = this.body;
-
-    if (Buffer.isBuffer(requestBody)) {
-      const decodedBody = requestBody.toString('utf-8');
-      const params = new URLSearchParams(decodedBody);
-      params.forEach((value, key) => {
-        formData.append(key, value);
-      });
-    }
-
-    return Promise.resolve(formData);
-  });
+  mockSubmittedFormData();
 
   render(<App />);
 
@@ -259,4 +263,45 @@ test('error on the settings page links back to the settings form', async () => {
   fireEvent.click(screen.getByText('Settings'));
 
   expect(await screen.findByTestId('settings-data-path')).toHaveValue('/some/store');
+});
+
+test.each([
+  '100%',
+  'a%20b',
+  'a%2Fb',
+  'what?#1 & more',
+  'DOM\\user',
+  'New',
+  'folder/50% off',
+  'folder/a%2Fb',
+])('opens, saves and deletes an entry named "%s"', async (path) => {
+  ipcRenderer.invoke.mockImplementation((channel) =>
+    Promise.resolve(
+      channel === 'get-password-store-entries'
+        ? [{ name: 'the entry', path, children: [] }]
+        : mockPasswordStoreEntry
+    )
+  );
+  window.api.deletePasswordStoreEntry = jest.fn().mockResolvedValue('');
+  window.history.replaceState(null, '', '#/');
+  mockSubmittedFormData();
+
+  render(<App />);
+
+  fireEvent.click(await screen.findByText('the entry'));
+  fireEvent.click(await screen.findByTestId('edit-password-entry-button'));
+  fireEvent.click(await screen.findByTestId('save-password-entry-button'));
+  await screen.findByTestId('edit-password-entry-button');
+  expect(screen.getByTestId('password-list-item')).toHaveClass('bg-blue-500');
+  fireEvent.click(screen.getByTestId('delete-password-entry-button'));
+  await screen.findByText('Are you sure you want to delete?');
+  fireEvent.click(screen.getByTestId('delete-password-entry-button'));
+  await waitFor(() => expect(window.api.deletePasswordStoreEntry).toHaveBeenCalledWith(path));
+
+  const usedPaths = ipcRenderer.invoke.mock.calls
+    .filter(([channel]) => channel !== 'get-password-store-entries')
+    .map(([channel, entryPath]) => `${channel} ${entryPath}`);
+  expect(new Set(usedPaths)).toEqual(
+    new Set([`get-password-store-entry ${path}`, `save-password-store-entry ${path}`])
+  );
 });

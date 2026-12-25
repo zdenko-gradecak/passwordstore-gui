@@ -1,14 +1,15 @@
 import { Form, redirect, useLoaderData, useNavigate } from 'react-router-dom';
 import { FaTrash } from 'react-icons/fa';
+import { entryPathFromParams, entryUrl } from '../util/entryUrl';
 
 export const loader = async ({ params }) => {
-  const passwordEntryPath = decodeURIComponent(params.passName);
+  const passwordEntryPath = entryPathFromParams(params);
 
   return { path: passwordEntryPath };
 };
 
 export const action = async ({ params }) => {
-  const passwordEntryPath = decodeURIComponent(params.passName);
+  const passwordEntryPath = entryPathFromParams(params);
 
   await window.api.deletePasswordStoreEntry(passwordEntryPath);
 
@@ -40,7 +41,7 @@ const DeletePass = () => {
             className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-50"
             type="button"
             onClick={() => {
-              navigate(`/pass/${encodeURIComponent(path)}`);
+              navigate(entryUrl(path));
             }}
             data-testid="cancel-delete-password-entry-button"
           >

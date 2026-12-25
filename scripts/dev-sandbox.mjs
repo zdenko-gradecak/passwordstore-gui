@@ -140,9 +140,10 @@ const electronVite = join(projectRoot, 'node_modules/electron-vite/bin/electron-
 const args = [electronVite, 'dev', '--', `--user-data-dir=${appData}`, ...process.argv.slice(2)];
 const app = spawn(process.execPath, args, { cwd: projectRoot, env, stdio: 'inherit' });
 
-// Ctrl+C reaches the app too. Stay alive until it has closed, then clean up.
-process.on('SIGINT', () => {});
-process.on('SIGTERM', () => app.kill());
+// On Ctrl+C, kill or a closed terminal: close the app, stay alive until it has closed, then clean up.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(signal, () => app.kill());
+}
 app.on('exit', (code) => {
   stopAgent();
   process.exit(code ?? 0);
