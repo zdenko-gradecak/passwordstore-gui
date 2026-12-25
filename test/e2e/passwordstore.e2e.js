@@ -60,19 +60,27 @@ describe('store in the default location', () => {
     expect(exists(defaultStore, 'crud/entry')).toBe(false);
   });
 
-  // Known bugs: `test.failing` passes while the bug exists. Change it to `test` with the fix.
-  test.failing('keeps backslashes when saving', async () => {
+  test('keeps backslashes when saving', async () => {
     await savePasswordStoreEntry('bug/backslash', 'a\\nb\\\\c');
 
     expect(show(defaultStore, 'bug/backslash').trimEnd()).toBe('a\\nb\\\\c');
   });
 
-  test.failing('saving unchanged content does not add a blank line', async () => {
+  test('saving unchanged content does not add a blank line', async () => {
     seed(defaultStore, 'bug/newline', 'secret\n');
 
     await savePasswordStoreEntry('bug/newline', await getPasswordStoreEntry('bug/newline'));
 
     expect(show(defaultStore, 'bug/newline')).toBe('secret\n');
+  });
+
+  test('handles entries named like a pass command or option', async () => {
+    for (const name of ['git', '-c']) {
+      await savePasswordStoreEntry(name, 'secret');
+      expect(await getPasswordStoreEntry(name)).toBe('secret\n');
+      await deletePasswordStoreEntry(name);
+      expect(exists(defaultStore, name)).toBe(false);
+    }
   });
 });
 
@@ -83,18 +91,18 @@ describe('store in a custom location', () => {
     await saveSettingsData({ path: customStore });
   });
 
-  test.failing('views the entry from the custom store', async () => {
+  test('views the entry from the custom store', async () => {
     expect(await getPasswordStoreEntry('shared')).toBe('custom-secret\n');
   });
 
-  test.failing('saves to the custom store only', async () => {
+  test('saves to the custom store only', async () => {
     await savePasswordStoreEntry('shared', 'edited');
 
     expect(show(defaultStore, 'shared')).toBe('default-secret\n');
     expect(show(customStore, 'shared')).toBe('edited\n');
   });
 
-  test.failing('deletes from the custom store only', async () => {
+  test('deletes from the custom store only', async () => {
     await deletePasswordStoreEntry('shared');
 
     expect(exists(defaultStore, 'shared')).toBe(true);
