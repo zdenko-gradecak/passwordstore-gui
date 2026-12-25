@@ -8,9 +8,7 @@ const PasswordTree = ({ passwordStoreEntries, expandAllNodes }) => {
 
   const toggleNode = (path) => {
     setExpandedNodes((prev) =>
-      prev.includes(path)
-        ? prev.filter((node) => node !== path)
-        : [...prev, path]
+      prev.includes(path) ? prev.filter((node) => node !== path) : [...prev, path]
     );
   };
 

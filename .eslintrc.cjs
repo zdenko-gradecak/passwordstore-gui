@@ -5,15 +5,15 @@ module.exports = {
     'plugin:react/jsx-runtime',
     '@electron-toolkit',
     // '@electron-toolkit/eslint-config-prettier'
-    'plugin:jest/recommended'
+    'plugin:jest/recommended',
   ],
   rules: {
-    'quotes': ['error', 'single'],
+    quotes: ['error', 'single'],
     'react/react-in-jsx-scope': 'off',
     'react/prop-types': 'off',
   },
   env: {
-    jest: true
+    jest: true,
   },
   plugins: ['jest'],
-}
+};

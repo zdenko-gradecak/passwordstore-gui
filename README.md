@@ -29,21 +29,26 @@ $ npm run test
 ### Build
 
 #### Linux
+
 ```bash
 $ npm run build:linux
 ```
+
 The built file will be saved in `dist` folder
 
-
 #### macOS
+
 If building on mac OS, the command is:
+
 ```bash
 $ npm run build:msc
 ```
+
 However, if you're working on Linux machine, push the commit to the repo where pipeline will build the app and save it
 to artifacts from where it can be downloaded.
 
 #### Windows
+
 ```bash
 $ npm run build:win
 ```

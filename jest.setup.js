@@ -19,6 +19,6 @@ window.api = {
     return await ipcRenderer.invoke('get-password-store-entry', entryPath);
   },
   savePasswordStoreEntry: async (entryPath, content) => {
-    return await ipcRenderer.invoke('save-password-store-entry', entryPath, content)
+    return await ipcRenderer.invoke('save-password-store-entry', entryPath, content);
   },
 };

@@ -27,8 +27,8 @@ const Settings = () => {
   return (
     <div className="flex h-screen">
       <div
-        className={`w-full bg-gray-200 p-4 overflow-y-auto ${isLoading ? 'opacity-25 transition-opacity duration-200' : ''}`}>
-
+        className={`w-full bg-gray-200 p-4 overflow-y-auto ${isLoading ? 'opacity-25 transition-opacity duration-200' : ''}`}
+      >
         <div className="max-w-4xl bg-white mx-auto p-6">
           <Form method="post">
             <div className="flex justify-between items-center border-b border-gray-200 mb-4 pb-2">
@@ -42,7 +42,7 @@ const Settings = () => {
                 name="path"
                 defaultValue={settingsData.path}
                 data-testid="settings-data-path"
-            />
+              />
             </div>
 
             <div className="flex space-x-4 mt-4">
@@ -52,10 +52,11 @@ const Settings = () => {
                 disabled={isLoading || isSubmitting}
                 data-testid="save-settings-button"
               >
-                {isSubmitting
-                  ? <FaSpinner className="text-white mr-2"/>
-                  : <FaSave className="text-white mr-2"/>
-                }
+                {isSubmitting ? (
+                  <FaSpinner className="text-white mr-2" />
+                ) : (
+                  <FaSave className="text-white mr-2" />
+                )}
                 <span>Save</span>
               </button>
 

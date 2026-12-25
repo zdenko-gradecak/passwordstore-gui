@@ -2,7 +2,7 @@ import { getPath } from './electronApp';
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { exec} = require('child_process');
+const { exec } = require('child_process');
 const shellEscape = require('shell-escape');
 
 (async () => {
@@ -41,7 +41,7 @@ const saveSettingsData = async (settingsDataToSave) => {
 
     // Filter the input to only include allowed keys
     const filteredSettingsData = Object.keys(settingsDataToSave)
-      .filter(key => allowedKeys.includes(key))
+      .filter((key) => allowedKeys.includes(key))
       .reduce((obj, key) => {
         obj[key] = settingsDataToSave[key];
         return obj;
@@ -60,7 +60,7 @@ const filterDirectoryStructure = (structure, query) => {
   const lowerCaseQuery = query.toLowerCase();
 
   return structure
-    .map(item => {
+    .map((item) => {
       const lowerCasePath = item.path.toLowerCase();
 
       if (lowerCasePath.includes(lowerCaseQuery)) {
@@ -68,7 +68,7 @@ const filterDirectoryStructure = (structure, query) => {
         return {
           ...item,
           // Recursively filter the children
-          children: filterDirectoryStructure(item.children, lowerCaseQuery)
+          children: filterDirectoryStructure(item.children, lowerCaseQuery),
         };
       } else {
         // Recursively filter the children
@@ -77,14 +77,14 @@ const filterDirectoryStructure = (structure, query) => {
           // If any children match the query, include the item with the filtered children
           return {
             ...item,
-            children: filteredChildren
+            children: filteredChildren,
           };
         }
       }
       // Exclude the item if neither it nor its children match the query
       return null;
     })
-    .filter(item => item !== null); // Filter out null items and cast to DirectoryStructure
+    .filter((item) => item !== null); // Filter out null items and cast to DirectoryStructure
 };
 
 const getPasswordStoreEntries = async (query) => {
@@ -112,7 +112,7 @@ const getPasswordStoreEntry = async (entryPath) => {
       resolve(stdout);
     });
   });
-}
+};
 
 const savePasswordStoreEntry = async (entryPath, content) => {
   const escapedPath = shellEscape([entryPath]);
@@ -167,8 +167,8 @@ const readDirectoryStructure = (dirPath, excludePatterns = [], currentPath = '')
   const result = [];
 
   const items = fs.readdirSync(dirPath);
-  items.forEach(item => {
-    if (excludePatterns.some(pattern => pattern.test(item))) {
+  items.forEach((item) => {
+    if (excludePatterns.some((pattern) => pattern.test(item))) {
       return;
     }
 
@@ -180,7 +180,7 @@ const readDirectoryStructure = (dirPath, excludePatterns = [], currentPath = '')
       result.push({
         name: item,
         path: itemPath,
-        children: readDirectoryStructure(fullPath, excludePatterns, itemPath)
+        children: readDirectoryStructure(fullPath, excludePatterns, itemPath),
       });
 
       return;
@@ -194,7 +194,7 @@ const readDirectoryStructure = (dirPath, excludePatterns = [], currentPath = '')
         result.push({
           name: nameWithoutExtension,
           path: itemPathWithoutExtension,
-          children: []
+          children: [],
         });
       }
     }
@@ -207,4 +207,11 @@ const removeFileExtension = (fileName) => {
   return fileName.replace(/^(.*?)(\.[^.]*$|$)/, '$1');
 };
 
-export { getSettingsData, saveSettingsData, getPasswordStoreEntries, getPasswordStoreEntry, savePasswordStoreEntry, deletePasswordStoreEntry };
+export {
+  getSettingsData,
+  saveSettingsData,
+  getPasswordStoreEntries,
+  getPasswordStoreEntry,
+  savePasswordStoreEntry,
+  deletePasswordStoreEntry,
+};

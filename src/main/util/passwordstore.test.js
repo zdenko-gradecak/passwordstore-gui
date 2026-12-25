@@ -6,17 +6,25 @@ const path = require('path');
 const mockedSettingsFileFolder = '/mocked/userData/path';
 
 jest.mock('../util/electronApp.js', () => ({
-  getPath: jest.fn().mockReturnValue(mockedSettingsFileFolder)
+  getPath: jest.fn().mockReturnValue(mockedSettingsFileFolder),
 }));
 
-const { getSettingsData, saveSettingsData, getPasswordStoreEntries, getPasswordStoreEntry, savePasswordStoreEntry, deletePasswordStoreEntry } = require('../util/passwordstore.js');
+const {
+  getSettingsData,
+  saveSettingsData,
+  getPasswordStoreEntries,
+  getPasswordStoreEntry,
+  savePasswordStoreEntry,
+  deletePasswordStoreEntry,
+} = require('../util/passwordstore.js');
 
 jest.mock('fs', () => require('memfs').fs);
 
 const getMockSettingsFilePath = () => {
   return path.join(mockedSettingsFileFolder, 'settings.json');
 };
-const getMockedSettingsFileContent = () => JSON.stringify({ path: '/home/fake-user/.password-store' });
+const getMockedSettingsFileContent = () =>
+  JSON.stringify({ path: '/home/fake-user/.password-store' });
 
 describe('getSettingsData', () => {
   afterEach(() => {
@@ -57,7 +65,9 @@ describe('saveSettingsData', () => {
   });
 
   test('should throw an error for invalid input', async () => {
-    await expect(saveSettingsData(null)).rejects.toThrow('Invalid input: settingsDataToSave must be a valid JSON object');
+    await expect(saveSettingsData(null)).rejects.toThrow(
+      'Invalid input: settingsDataToSave must be a valid JSON object'
+    );
   });
 });
 
@@ -173,7 +183,7 @@ describe('getPasswordStoreEntries', () => {
     });
 
     await expect(getPasswordStoreEntries('/invalid/path')).rejects.toThrow(
-      'ENOENT: no such file or directory, scandir \'/home/fake-user/.password-store\''
+      "ENOENT: no such file or directory, scandir '/home/fake-user/.password-store'"
     );
   });
 
@@ -270,7 +280,10 @@ describe('getPasswordStoreEntry', () => {
     const entryPath = 'Rocketbook("getrocketbook.co.uk")';
     const result = await getPasswordStoreEntry(entryPath);
 
-    expect(exec).toHaveBeenCalledWith(expect.stringContaining('\'Rocketbook("getrocketbook.co.uk")\''), expect.any(Function));
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining('\'Rocketbook("getrocketbook.co.uk")\''),
+      expect.any(Function)
+    );
     expect(result).toBe(mockStdout);
   });
 
@@ -283,7 +296,10 @@ describe('getPasswordStoreEntry', () => {
     const entryPath = 'Rocketbook(getrocketbook.co.uk)';
 
     await expect(getPasswordStoreEntry(entryPath)).rejects.toEqual(mockStderr);
-    expect(exec).toHaveBeenCalledWith(expect.stringContaining('\'Rocketbook(getrocketbook.co.uk)\''), expect.any(Function));
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining("'Rocketbook(getrocketbook.co.uk)'"),
+      expect.any(Function)
+    );
   });
 });
 
@@ -321,7 +337,10 @@ Special chars:  '\\'' \" & | ; $ ( ) < > * ? [ ] { } ~ !
 1234567890'`;
     /* eslint-enable */
 
-    expect(exec).toHaveBeenCalledWith(expect.stringContaining(`echo ${escapedContent} | pass insert -m '${escapedPath}'`), expect.any(Function));
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining(`echo ${escapedContent} | pass insert -m '${escapedPath}'`),
+      expect.any(Function)
+    );
     expect(result).toBe(mockStdout);
   });
 });
@@ -346,9 +365,10 @@ describe('deletePasswordStoreEntry', () => {
     // Assert
     const escapedPath = 'Rocketbook(getrocketbook.co.uk)';
 
-    expect(exec).toHaveBeenCalledWith(expect.stringContaining(`pass rm '${escapedPath}'`), expect.any(Function));
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining(`pass rm '${escapedPath}'`),
+      expect.any(Function)
+    );
     expect(result).toBe(mockStdout);
   });
 });
-
-
