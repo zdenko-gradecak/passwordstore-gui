@@ -34,9 +34,9 @@ jobs:
         if: matrix.os == 'macos-latest'
         run: npm run build:mac -- --publish=never
 
-#      - name: Build for Windows
-#        if: matrix.os == 'windows-latest'
-#        run: npm run build:win -- --publish=never
+      #      - name: Build for Windows
+      #        if: matrix.os == 'windows-latest'
+      #        run: npm run build:win -- --publish=never
 
       - name: Debug - List Output Files
         run: ls -alR dist/
@@ -46,7 +46,7 @@ jobs:
         with:
           draft: false
           tag_name: ${{ github.ref_name }}
-          name: "Release ${{ github.ref_name }}"
+          name: 'Release ${{ github.ref_name }}'
           files: |
             dist/**/*.exe
             dist/**/*.zip

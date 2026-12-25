@@ -61,10 +61,11 @@ const EditPass = () => {
             disabled={isLoading || isSubmitting}
             data-testid="save-password-entry-button"
           >
-            {isSubmitting
-              ? <FaSpinner className="text-white mr-2" />
-              : <FaSave className="text-white mr-2" />
-            }
+            {isSubmitting ? (
+              <FaSpinner className="text-white mr-2" />
+            ) : (
+              <FaSave className="text-white mr-2" />
+            )}
             <span>Save</span>
           </button>
 

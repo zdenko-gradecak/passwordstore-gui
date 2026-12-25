@@ -25,9 +25,7 @@ const DeletePass = () => {
         <h3 className="text-xl font-medium text-gray-600 leading-none py-4">Delete {path}</h3>
       </div>
 
-      <div className="mb-4 flex justify-center text-lg">
-        Are you sure you want to delete?
-      </div>
+      <div className="mb-4 flex justify-center text-lg">Are you sure you want to delete?</div>
       <div className="mb-4 flex justify-center">
         <Form method="post" className="pt-6 flex items-center">
           <button

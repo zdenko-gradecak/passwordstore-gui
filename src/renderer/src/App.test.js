@@ -67,7 +67,7 @@ test('displays children of expanded password item (and not others)', async () =>
   render(<App />);
 
   const passwordListItems = await screen.findAllByTestId('password-list-item');
-  const passwordListItemAna = passwordListItems.find(item => item.textContent.trim() === 'Ana');
+  const passwordListItemAna = passwordListItems.find((item) => item.textContent.trim() === 'Ana');
 
   expect(passwordListItemAna).toBeInTheDocument();
 
@@ -90,14 +90,16 @@ test('displays content off password item', async () => {
   render(<App />);
 
   let passwordListItems = await screen.findAllByTestId('password-list-item');
-  const passwordListItemAna = passwordListItems.find(item => item.textContent.trim() === 'Ana');
+  const passwordListItemAna = passwordListItems.find((item) => item.textContent.trim() === 'Ana');
 
   fireEvent.click(passwordListItemAna);
 
   expect(await screen.findByText('amazon.de')).toBeVisible();
 
   passwordListItems = await waitFor(() => screen.findAllByTestId('password-list-item'));
-  const passwordListItemAmazon = passwordListItems.find(item => item.textContent.trim() === 'amazon.de');
+  const passwordListItemAmazon = passwordListItems.find(
+    (item) => item.textContent.trim() === 'amazon.de'
+  );
   fireEvent.click(passwordListItemAmazon);
 
   const passwordContentElement = await screen.findByTestId('password-content');
@@ -123,7 +125,7 @@ test('edits and saves content of password item', async () => {
   });
 
   // Mock request formData to proxy the submitted data
-  Request.prototype.formData = jest.fn().mockImplementation(function() {
+  Request.prototype.formData = jest.fn().mockImplementation(function () {
     const formData = new FormData();
     const requestBody = this.body;
 
@@ -138,14 +140,16 @@ test('edits and saves content of password item', async () => {
     return Promise.resolve(formData);
   });
 
-  render(<App/>);
+  render(<App />);
 
   const passwordListItems = await screen.findAllByTestId('password-list-item');
-  const passwordListItemAna = passwordListItems.find(item => item.textContent.trim() === 'Ana');
+  const passwordListItemAna = passwordListItems.find((item) => item.textContent.trim() === 'Ana');
 
   fireEvent.click(passwordListItemAna);
 
-  const passwordListItemAmazon = (await screen.findAllByTestId('password-list-item')).find(item => item.textContent.trim() === 'amazon.de');
+  const passwordListItemAmazon = (await screen.findAllByTestId('password-list-item')).find(
+    (item) => item.textContent.trim() === 'amazon.de'
+  );
 
   fireEvent.click(passwordListItemAmazon);
 
@@ -174,7 +178,12 @@ test('edits and saves content of password item', async () => {
     expect(screen.queryByTestId('edit-password-entry-button')).toBeInTheDocument();
   });
 
-  expect(ipcRenderer.invoke).toHaveBeenNthCalledWith(6, 'save-password-store-entry', 'Ana/amazon.de', newContent);
+  expect(ipcRenderer.invoke).toHaveBeenNthCalledWith(
+    6,
+    'save-password-store-entry',
+    'Ana/amazon.de',
+    newContent
+  );
 });
 
 test('cancel reloads last saved content and returns to viewing mode', async () => {
@@ -193,12 +202,14 @@ test('cancel reloads last saved content and returns to viewing mode', async () =
 
   // Find and click the password list item for "Ana"
   const passwordListItems = await screen.findAllByTestId('password-list-item');
-  const passwordListItemAna = passwordListItems.find(item => item.textContent.trim() === 'Ana');
+  const passwordListItemAna = passwordListItems.find((item) => item.textContent.trim() === 'Ana');
 
   fireEvent.click(passwordListItemAna);
 
   // Find and click the password list item for "amazon.de"
-  const passwordListItemAmazon = (await screen.findAllByTestId('password-list-item')).find(item => item.textContent.trim() === 'amazon.de');
+  const passwordListItemAmazon = (await screen.findAllByTestId('password-list-item')).find(
+    (item) => item.textContent.trim() === 'amazon.de'
+  );
 
   fireEvent.click(passwordListItemAmazon);
 
@@ -209,8 +220,7 @@ test('cancel reloads last saved content and returns to viewing mode', async () =
 
   // Ensure the textarea is editable
   const passwordContentElement = await screen.findByTestId('password-content');
-  expect(passwordContentElement.getAttribute('readonly')).toEqual("");
-
+  expect(passwordContentElement.getAttribute('readonly')).toEqual('');
 
   // Simulate changing the content
   fireEvent.change(passwordContentElement, {

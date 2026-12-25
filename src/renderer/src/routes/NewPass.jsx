@@ -1,5 +1,12 @@
 import { useRef, useState } from 'react';
-import { Form, NavLink, redirect, useLoaderData, useNavigate, useNavigation } from 'react-router-dom';
+import {
+  Form,
+  NavLink,
+  redirect,
+  useLoaderData,
+  useNavigate,
+  useNavigation,
+} from 'react-router-dom';
 import { FaSave, FaSpinner } from 'react-icons/fa';
 import useAutocomplete from '../hooks/useAutocomplete';
 
@@ -101,14 +108,14 @@ const NewPass = () => {
       (pathInputRef.current.contains(e.relatedTarget) ||
         suggestionListRef.current.contains(e.relatedTarget))
     ) {
-
       return;
     }
 
     setIsFocused(false);
   };
 
-  const isSaveDisabled = isExistingPath || enteredPath.trim() === '' || enteredContent.trim() === '';
+  const isSaveDisabled =
+    isExistingPath || enteredPath.trim() === '' || enteredContent.trim() === '';
 
   return (
     <div className="max-w-4xl mx-auto p-6">
@@ -119,7 +126,9 @@ const NewPass = () => {
 
         <div className="mb-4 relative">
           {isExistingPath && (
-            <p className="text-red-500 text-sm mb-1">This entry already exists. Please choose a different path.</p>
+            <p className="text-red-500 text-sm mb-1">
+              This entry already exists. Please choose a different path.
+            </p>
           )}
           <input
             className={`border rounded-md w-full p-2 mb-0 focus:outline-none focus:ring-2
@@ -173,7 +182,11 @@ const NewPass = () => {
             disabled={isSaveDisabled}
             data-testid="save-password-entry-button"
           >
-            {isSubmitting ? <FaSpinner className="text-white mr-2" /> : <FaSave className="text-white mr-2" />}
+            {isSubmitting ? (
+              <FaSpinner className="text-white mr-2" />
+            ) : (
+              <FaSave className="text-white mr-2" />
+            )}
             <span>Save</span>
           </button>
 

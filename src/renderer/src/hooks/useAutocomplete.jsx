@@ -18,16 +18,20 @@ const useAutocomplete = (passwordEntries, inputValue, isFocused) => {
 
         // Show all or filter by the last path part
         return entries
-          .filter(entry =>
-            entry.children && entry.children.length > 0 &&
-            (!filterTerm.trim() || entry.name.toLowerCase().includes(filterTerm.toLowerCase()))
+          .filter(
+            (entry) =>
+              entry.children &&
+              entry.children.length > 0 &&
+              (!filterTerm.trim() || entry.name.toLowerCase().includes(filterTerm.toLowerCase()))
           )
-          .map(entry => entry.name);
+          .map((entry) => entry.name);
       }
 
       // Find the matching entry in the current depth
       const currentPart = pathParts[currentDepth];
-      const matchingEntry = entries.find(entry => entry.name.toLowerCase() === currentPart?.toLowerCase());
+      const matchingEntry = entries.find(
+        (entry) => entry.name.toLowerCase() === currentPart?.toLowerCase()
+      );
 
       if (matchingEntry && matchingEntry.children) {
         return findSuggestions(matchingEntry.children, currentDepth + 1, targetDepth, pathParts);

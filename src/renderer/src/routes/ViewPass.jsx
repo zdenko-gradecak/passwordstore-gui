@@ -47,10 +47,11 @@ const ViewPass = () => {
           disabled={isSubmitting}
           data-testid="delete-password-entry-button"
         >
-          {isSubmitting
-            ? <FaSpinner className="text-white mr-2" />
-            : <FaTrash className="text-white mr-2" />
-          }
+          {isSubmitting ? (
+            <FaSpinner className="text-white mr-2" />
+          ) : (
+            <FaTrash className="text-white mr-2" />
+          )}
           <span>Delete</span>
         </NavLink>
       </div>

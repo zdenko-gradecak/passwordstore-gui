@@ -5,7 +5,10 @@ import Index from './routes/Index';
 import NewPass, { action as newPassAction, loader as newPassLoader } from './routes/NewPass';
 import ViewPass, { loader as viewPassLoader } from './routes/ViewPass';
 import EditPass, { action as editPassAction, loader as editPassLoader } from './routes/EditPass';
-import DeletePass, { action as deletePassAction, loader as deletePassLoader } from './routes/DeletePass';
+import DeletePass, {
+  action as deletePassAction,
+  loader as deletePassLoader,
+} from './routes/DeletePass';
 import Settings, { action as settingsAction, loader as settingsLoader } from './routes/Settings';
 
 const App = () => {
@@ -53,12 +56,10 @@ const App = () => {
       errorElement: <ErrorPage />,
       loader: settingsLoader,
       action: settingsAction,
-    }
+    },
   ]);
 
-  return (
-    <RouterProvider router={router} />
-  );
+  return <RouterProvider router={router} />;
 };
 
 export default App;
